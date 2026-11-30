@@ -12,3 +12,6 @@ processed_datasets/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+
+# LibreOffice lock files
+.~lock.*#
