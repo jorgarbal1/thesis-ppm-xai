@@ -1,0 +1,9 @@
+[0] Config.pm:328> INFO - This is Biber 2.21
+[0] Config.pm:331> INFO - Logfile is 'classic.blg'
+[26] biber:342> INFO - === sáb nov 28, 2026, 12:32:13
+[32] Biber.pm:421> INFO - Reading 'classic.bcf'
+[56] Biber.pm:1002> INFO - Found 0 citekeys in bib section 0
+[62] bbl.pm:676> INFO - Writing 'classic.bbl' with encoding 'UTF-8'
+[62] bbl.pm:779> INFO - Output to classic.bbl
+[63] Biber.pm:132> WARN - The file 'classic.bcf' does not contain any citations!
+[63] Biber.pm:134> INFO - WARNINGS: 1

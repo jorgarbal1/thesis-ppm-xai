@@ -1,0 +1,258 @@
+% !TeX spellcheck = en_US
+\documentclass[GENbeamer%              style
+              ,optEnglish%            language
+              ,optBiber%              bibliography tool
+              ,optBibstyleAlphabetic%
+              ,optBeamerWideFormat%   16:9 format
+              ]{GENlatex}%
+%
+\usepackage{booktabs}%
+\usetikzlibrary{positioning,arrows.meta}%
+%
+% Chair and School (TUM CIT - Professorship of Information Systems)
+\def\GENlangChair{\GENlangGerEng{Professorship of Information Systems}{Professorship of Information Systems}}%
+\def\GENlangSchool{\GENlangSchoolCIT}%
+%
+% Set paths
+\graphicspath{{figures/}}%
+\addbibresource{source/literature.bib}%
+%
+% Metadata
+\title{Evaluating Sensitivity of Explainability Methods in Predictive Process Monitoring}%
+\subtitle{Master's Thesis Overview}%
+\author[Jorge Garcia Ballester]{Jorge Garcia Ballester\\{\footnotesize\color{TUMGray1}\href{mailto:go56lan@mytum.de}{go56lan@mytum.de}}}%
+\institute{%
+    \vspace{0.25em}%
+    Professorship of Information Systems $\cdot$ TUM Campus Heilbronn\\
+    TUM School of Computation, Information and Technology\\[0.5em]
+    {\footnotesize\normalfont\color{TUMGray1}%
+    Examiner: Prof.\ Dr.\ Luise Pufahl \quad$\vert$\quad Supervisor: Ana Luisa Oliveira da Nobrega Costa}%
+}%
+\date{December 1, 2026}%
+%
+% Setup of header and footer
+\GENbeamerSetupHeader{\GENlayoutHeaderCDChair}%
+\GENbeamerSetupFooterCD%
+%
+\begin{document}%
+%
+% --- SLIDE 1: TITLE PAGE (Classic Sober GENlatex Style) ---
+\GENbeamerTitlePageDefault%
+%
+% --- SLIDE 2: MOTIVATION & PROBLEM SETTING ---
+\begin{frame}[t]{Motivation \& Problem Setting}{Why Explanation Sensitivity Matters in Predictive Process Monitoring}%
+    \begin{columns}[T,onlytextwidth]%
+        \begin{column}{0.48\textwidth}%
+            \begin{block}{Predictive Process Monitoring (PPM)}%
+                \footnotesize%
+                \begin{itemize}\setlength{\itemsep}{2pt}%
+                    \item Forecasts ongoing business process traces (\textbf{prefixes}) from event logs.%
+                    \item Key tasks: \textbf{Next Activity} (classification), \textbf{Remaining Time} (regression), among others.%
+                    \item Deep models (\textbf{LSTM}, \textbf{Transformer}) achieve high accuracy but act as black boxes.%
+                \end{itemize}%
+            \end{block}%
+        \end{column}%
+        \begin{column}{0.48\textwidth}%
+            \begin{alertblock}{Core Problem: Fragile Explanations?}%
+                \footnotesize%
+                \begin{itemize}\setlength{\itemsep}{2pt}%
+                    \item XAI attributes predictions to past events and case/event attributes.%
+                    \item \textbf{Critical gap:} Minor, realistic prefix changes may trigger \emph{large shifts} in explanations.%
+                    \item Unstable explanations undermine trust in process-aware decision support.%
+                \end{itemize}%
+            \end{alertblock}%
+        \end{column}%
+    \end{columns}%
+    \vfill%
+    \centering%
+    \begin{tikzpicture}[
+        box/.style={draw=TUMBlue, line width=1.1pt, rounded corners=4pt, fill=TUMBlue4!24, inner xsep=8pt, inner ysep=6.5pt, minimum width=2.9cm, minimum height=1.25cm, font=\footnotesize\bfseries\color{TUMBlue1}, align=center},
+        arr/.style={-{Stealth[length=2.6mm]}, line width=1.05pt, TUMBlue2}
+        ]%
+        \node[box] (p) {Trace Prefix};
+        \node[box, right=0.75cm of p] (m) {PPM Models};
+        \node[box, right=0.75cm of m] (x) {XAI Attribution};
+        \node[box, draw=TUMOrange, fill=TUMOrange!18, text=TUMBlack, right=0.75cm of x] (s) {Sensitivity Check};
+        \draw[arr] (p) -- (m);
+        \draw[arr] (m) -- (x);
+        \draw[arr] (x) -- (s);
+    \end{tikzpicture}%
+    \vfill%
+\end{frame}%
+%
+% --- SLIDE 3: THESIS OBJECTIVES ---
+\begin{frame}[t]{Thesis Objectives}{What We Aim to Build and Answer}%
+    \small%
+    \begin{enumerate}\setlength{\itemsep}{8pt}%
+        \item \textbf{Unified PPM Benchmark:} Train comparable LSTM and Transformer models across multiple real-world event logs and prediction tasks.%
+        \item \textbf{Multi-Method XAI Pipeline:} Extract event $\times$ feature attributions via both gradient-based and perturbation-based explainers.%
+        \item \textbf{Process-Aware Sensitivity Framework:} Design realistic prefix perturbations and systematically quantify explanation stability and ranking agreement.%
+    \end{enumerate}%
+    \vfill%
+    \centering%
+    \begin{tikzpicture}%
+        \node[
+            draw=TUMBlue,
+            line width=0.9pt,
+            rounded corners=4pt,
+            fill=TUMBlue4!18,
+            inner xsep=10pt,
+            inner ysep=7pt,
+            text width=0.94\textwidth,
+            align=left,
+            font=\small\color{TUMBlack}
+        ] {%
+            \textbf{\color{TUMBlue1}Guiding Research Question:} How does explanation sensitivity vary across explainer families (gradient- vs.\ perturbation-based), model architectures (LSTM vs.\ Transformer), and process contexts (prediction task, event log, and prefix length)?%
+        };%
+    \end{tikzpicture}%
+    \vfill%
+\end{frame}%
+%
+% --- SLIDE 4: EXPERIMENTAL SCOPE ---
+\begin{frame}{Experimental Scope: Data, Tasks \& Architectures}{24 Model Configurations Across Real-World Event Logs}%
+    \begin{columns}[T,onlytextwidth]%
+        \begin{column}{0.54\textwidth}%
+            \begin{block}{Event Logs (6 Benchmarks)}%
+                \vspace{0.35em}%
+                \scriptsize%
+                \begin{tabular}{@{}ll@{}}%
+                    \toprule%
+                    \textbf{Dataset}         & \textbf{Process Domain}               \\%
+                    \midrule%
+                    BPIC12 Complete          & Loan application (full lifecycle)     \\%
+                    BPIC12 A                 & Loan application (application states) \\%
+                    BPIC12 W-Complete        & Loan application (work items)         \\%
+                    BPIC17 Complete          & Loan application (enriched attrs)     \\%
+                    BPIC20 Req.\ for Payment & Travel admin (payment requests)       \\%
+                    BPIC20 Permit            & Travel admin (travel permits)         \\%
+                    \bottomrule%
+                \end{tabular}%
+                \vspace{0.35em}%
+                \begin{itemize}\setlength{\itemsep}{1.5pt}%
+                    \item Event-level (activities, resources, time gaps, etc.) + case-level attributes.%
+                    \item Left-padded prefix representation (min-max scaled numerics) across prefix lengths.%
+                \end{itemize}%
+            \end{block}%
+        \end{column}%
+        \begin{column}{0.42\textwidth}%
+            \begin{block}{Prediction Tasks (2)}%
+                \footnotesize%
+                \begin{itemize}\setlength{\itemsep}{1.5pt}%
+                    \item \textbf{Next Activity:} Multi-class classification.%
+                    \item \textbf{Remaining Time:} Regression (days).%
+                \end{itemize}%
+            \end{block}%
+            \vspace{0.15em}%
+            \begin{block}{Model Architectures (2)}%
+                \footnotesize%
+                \begin{itemize}\setlength{\itemsep}{1.5pt}%
+                    \item \textbf{LSTM:} Categorical embeddings + stacked LSTM layers (\textit{Galanti/Tax-style}).%
+                    \item \textbf{Transformer:} Categorical embeddings + positional encoding + multi-head self-attention (\textit{ProcessTransformer-style}).%
+                \end{itemize}%
+            \end{block}%
+        \end{column}%
+    \end{columns}%
+\end{frame}%
+%
+% --- SLIDE 5: XAI METHODS & PREFIX PERTURBATIONS ---
+\begin{frame}{Explainability \& Process-Aware Prefix Perturbations}{Comparing Five Explainers Under Realistic Trace Variations}%
+    \begin{columns}[T,onlytextwidth]%
+        \begin{column}{0.45\textwidth}%
+            \begin{block}{Five XAI Methods}%
+                \footnotesize%
+                Output: $(\text{prefix length} \times \text{features})$ attribution matrix.%
+                \vspace{0.25em}%
+                \begin{itemize}\setlength{\itemsep}{2pt}%
+                    \item \textbf{Gradient-Based:}
+                          \begin{itemize}\setlength{\itemsep}{1pt}%
+                              \item Integrated Gradients (IG)%
+                              \item Expected Gradients (EG)%
+                              \item Gradient Saliency%
+                          \end{itemize}%
+                    \item \textbf{Model-Agnostic / Perturbation:}
+                          \begin{itemize}\setlength{\itemsep}{1pt}%
+                              \item KernelSHAP%
+                              \item LIME (tabularized prefix layout)%
+                          \end{itemize}%
+                \end{itemize}%
+            \end{block}%
+        \end{column}%
+        \begin{column}{0.51\textwidth}%
+            \begin{block}{Prefix Perturbations}%
+                \footnotesize%
+                Perturbations preserve process structure:%
+                \vspace{0.25em}%
+                \begin{itemize}\setlength{\itemsep}{3pt}%
+                    \item \textbf{Numeric Features:} Gaussian noise on selected cells.%
+                    \item \textbf{Categorical Features:} Reciprocal Rank Fusion (RRF) sampling combining \emph{transition frequencies} and \emph{embedding similarity}.%
+                \end{itemize}%
+            \end{block}%
+        \end{column}%
+    \end{columns}%
+\end{frame}%
+%
+% --- SLIDE 6: SENSITIVITY METRICS ---
+\begin{frame}[t]{Sensitivity Metrics}{Quantifying Explanation Stability Across Perturbed Prefixes}%
+    \begin{columns}[T,onlytextwidth]%
+        \begin{column}{0.51\textwidth}%
+            \begin{block}{Relative Stability (Lower = More Stable)}%
+                \footnotesize%
+                \begin{itemize}\setlength{\itemsep}{2pt}%
+                    \item \textbf{Relative Input Stability (RIS):} Explanation change normalized by input representation shift.%
+                    \item \textbf{Relative Output Stability (ROS):} Explanation change normalized by prediction shift.%
+                \end{itemize}%
+                \vspace{0.2em}%
+                {\scriptsize%
+                    \[
+                        \mathrm{RIS}(x,x') = \frac{\|\mathbf{e}(x) - \mathbf{e}(x')\|_p / \|\mathbf{e}(x)\|_p}{\|\mathbf{z}(x) - \mathbf{z}(x')\|_p / \|\mathbf{z}(x)\|_p}
+                    \]
+                    \vspace{0.15em}%
+                    \[
+                        \mathrm{ROS}(x,x') = \frac{\|\mathbf{e}(x) - \mathbf{e}(x')\|_p / \|\mathbf{e}(x)\|_p}{\|h(x) - h(x')\|_p / \|h(x)\|_p}
+                    \]}%
+                {\centering\scriptsize\color{TUMGray1}$\mathbf{e}(x)$: explanation, $\mathbf{z}(x)$: input representation, $h(x)$: prediction.\par}%
+            \end{block}%
+        \end{column}%
+        \begin{column}{0.45\textwidth}%
+            \begin{block}{Top-$k$ Agreement (Higher = More Stable)}%
+                \footnotesize%
+                \begin{itemize}\setlength{\itemsep}{3pt}%
+                    \item \textbf{Feature Agreement (FA):} Overlap of the top-$k$ most important features.%
+                    \item \textbf{Rank Agreement (RA):} Exact rank-order preservation among the top-$k$ features.%
+                \end{itemize}%
+                \vspace{0.4em}%
+                {\centering\scriptsize\color{TUMGray1}Both $\mathrm{FA}, \mathrm{RA} \in [0, 1]$.\par}%
+            \end{block}%
+        \end{column}%
+    \end{columns}%
+    \begin{tikzpicture}[remember picture, overlay]%
+        \node[anchor=south, font=\footnotesize\color{TUMGray1}] at ([yshift=1.4cm]current page.south) {%
+            \textit{Status: Models, XAI wrappers, and sensitivity pipeline implemented; systematic evaluation ongoing.}%
+        };%
+    \end{tikzpicture}%
+\end{frame}%
+%
+% --- SLIDE 7: CLOSING & CONTACT ---
+\begin{frame}{}%
+    \centering%
+    \vfill%
+    {\fontsize{26}{30}\selectfont\bfseries\color{TUMBlue}Thank You!}\\[0.6em]%
+    {\large\color{TUMGray1}Questions, feedback, or interested in building on this work?}\\[1.4em]%
+    \begin{tikzpicture}%
+        \node[
+            draw=TUMBlue,
+            line width=1pt,
+            rounded corners=5pt,
+            fill=TUMBlue4!16,
+            inner xsep=24pt,
+            inner ysep=13pt,
+            align=center
+        ] {%
+            {\normalsize\bfseries\color{TUMBlack}Jorge Garcia Ballester}\\[5pt]%
+            {\normalsize\color{TUMBlue1}\href{mailto:go56lan@mytum.de}{\textbf{go56lan@mytum.de}}}%
+        };%
+    \end{tikzpicture}%
+    \vfill%
+\end{frame}%
+%
+\end{document}%
