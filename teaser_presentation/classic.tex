@@ -119,10 +119,10 @@
                     \toprule%
                     \textbf{Dataset}         & \textbf{Process Domain}               \\%
                     \midrule%
-                    BPIC12 Complete          & Loan application (full lifecycle)     \\%
+                    BPIC12 Complete          & Loan application (complete lifecycle) \\%
                     BPIC12 A                 & Loan application (application states) \\%
                     BPIC12 W-Complete        & Loan application (work items)         \\%
-                    BPIC17 Complete          & Loan application (enriched attrs)     \\%
+                    BPIC17 Complete          & Loan application (complete lifecycle) \\%
                     BPIC20 Req.\ for Payment & Travel admin (payment requests)       \\%
                     BPIC20 Permit            & Travel admin (travel permits)         \\%
                     \bottomrule%
@@ -183,7 +183,7 @@
                 Perturbations preserve process structure:%
                 \vspace{0.25em}%
                 \begin{itemize}\setlength{\itemsep}{3pt}%
-                    \item \textbf{Numeric Features:} Gaussian noise on selected cells.%
+                    \item \textbf{Numeric Features:} Gaussian noise proportional to each cell's value.%
                     \item \textbf{Categorical Features:} Reciprocal Rank Fusion (RRF) sampling combining \emph{transition frequencies} and \emph{embedding similarity}.%
                 \end{itemize}%
             \end{block}%
