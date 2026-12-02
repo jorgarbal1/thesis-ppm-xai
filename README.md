@@ -48,38 +48,54 @@ experiments/full_sweep/
 
 ### Explainability
 
-Each explainer in `explainability/` takes a trained model plus a batch of prefixes and returns a `(length, n_features)` attribution matrix.
+Each explainer in `explainability/` takes a trained model plus a prefix (or a batch of prefixes of the same length) and returns a flat vector of attribution units: one per (event variable, position), then one per case variable (`utils.build_units_layout`; `utils.units_to_tables` turns it into an events table plus a case series). The shared references are built once: `utils.build_central_baseline` (IG, KernelSHAP) and `utils.build_length_pools` (EG, LIME).
 
 **Integrated Gradients** (`ig_explainer.py`):
 ```python
 from explainability.ig_explainer import explain_ig
-explain_ig(model, model_module, task, prefix, length, baseline_builders, column_blocks, feature_names)
+explain_ig(model, model_module, task, prefix, length, baseline_builder, column_blocks, feature_names, columns_info)
 ```
 
-**Expected Gradients** (`eg_explainer.py`, via `alibi`):
+**Expected Gradients** (`eg_explainer.py`, via `shap.GradientExplainer`):
 ```python
 from explainability.eg_explainer import explain_eg
-explain_eg(model, model_module, task, prefix, length, background_builder, column_blocks, feature_names)
+explain_eg(model, model_module, task, prefix, length, background_builder, column_blocks, feature_names, columns_info)
 ```
 
 **Gradient Saliency** (`gradient_saliency_explainer.py`):
 ```python
 from explainability.gradient_saliency_explainer import explain_gradient_saliency
-explain_gradient_saliency(model, model_module, task, prefix, length, column_blocks, feature_names)
+explain_gradient_saliency(model, model_module, task, prefix, length, column_blocks, feature_names, columns_info)
 ```
 
 **KernelSHAP** (`shap_kernel_explainer.py`):
 ```python
 from explainability.shap_kernel_explainer import explain_shap
-explain_shap(model, model_module, task, prefix, length, feature_names)
+explain_shap(model, model_module, task, prefix, length, baseline_builder, column_blocks, feature_names, columns_info)
 ```
 
-**LIME** (`lime_explanations.py`):
+**LIME** (`lime_explainer.py`):
 ```python
-from explainability.lime_explanations import explain_lime
-explain_lime(model, model_module, task, prefix, length, background_builder, col_index,
-             event_vars, case_vars, get_layout, feature_names)
+from explainability.lime_explainer import explain_lime
+explain_lime(model, model_module, task, prefix, length, background_builder, categorical_columns, feature_names,
+             columns_info)
 ```
+
+### Explainer hyperparameter study
+
+Picks the sampling hyperparameter of each explainer (IG `steps`, EG and KernelSHAP `nsamples`, LIME `num_samples`) per dataset x task x architecture, trading run time against completeness and seed-to-seed stability. Each dataset x task gets three batches of 50 real test prefixes of the same length (short, medium, long); every explainer explains them over a grid of values and 3 seeds (IG once: it is deterministic). Resumable, and splittable across processes with `--datasets/--tasks/--archs/--explainers`:
+
+```bash
+python scripts/explainer_hparam_study.py --plan    # selects the batches and lists the pending work only
+python scripts/explainer_hparam_study.py
+python scripts/summarize_hparam_study.py           # per_prefix.csv, summary.csv, chosen_params.json
+```
+
+Per-prefix metrics and raw attributions are written under `experiments/hparam_study/runs/<dataset>/<task>/<architecture>/<explainer>/`.
+
+`--study-dir DIR` (in both scripts) moves the results to `DIR/runs` (default `experiments/hparam_study`). A unit that fails is logged and skipped, and rerunning the same command retries only those.
+
+To use all cores, run `scripts/launch_hparam_study.sh`: it starts 4 processes (4 TensorFlow threads each, ~7 GB of memory each) over disjoint datasets, with one log per process in `experiments/hparam_study/logs/`. Never run two processes on the same dataset/task/architecture/explainer: they would clash on the temporary files.
 
 ### Sensitivity evaluation
 

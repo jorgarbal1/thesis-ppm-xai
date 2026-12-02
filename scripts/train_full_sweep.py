@@ -5,7 +5,8 @@ remaining_time; LSTM and Transformer).
 Resumable at 3 levels (checked in this order, all scoped to this script's own output under processed_datasets/
 full_sweep/ and experiments/full_sweep/ -- nothing from any earlier run or repo is ever reused):
   1. results.csv already has a row for (dataset, task, architecture) -> combination skipped entirely.
-  2. the checkpoint .keras for (dataset, task, architecture) already exists -> loaded, not retrained.
+  2. the checkpoint .keras for (dataset, task, architecture) already exists -> loaded, not retrained (training writes
+     to a .partial.keras file that only becomes the checkpoint when it finishes, so an interrupted run retrains).
   3. the processed CSVs for (dataset, task) already exist -> not reprocessed, just loaded.
 
 Usage:
@@ -27,8 +28,8 @@ sys.path.insert(0, REPO)
 
 from preprocessing.processor import MultiLogsDataProcessor, Task
 from preprocessing import loader
-from models.lstm import model as lstm_model
-from models.transformer import model as transformer_model
+from models import lstm as lstm_model
+from models import transformer as transformer_model
 
 DATA_DIR = os.path.join(REPO, "data")
 PROCESSED_ROOT = os.path.join(REPO, "processed_datasets", "full_sweep")
@@ -178,6 +179,7 @@ def main():
                 model_module = lstm_model if architecture == "lstm" else transformer_model
                 checkpoint_path = os.path.join(EXPERIMENTS_ROOT, name, f"{task.value}_{architecture}",
                                                 "model", f"best_model_{task.value}.keras")
+                partial_path = checkpoint_path.replace(".keras", ".partial.keras")
 
                 t0 = time.perf_counter()
                 best_epoch = ""
@@ -190,21 +192,22 @@ def main():
                     if task == Task.NEXT_ACTIVITY:
                         model = model_module.build_model(
                             data["max_len"], data["vocab_sizes"], data["categorical_columns"],
-                            data["numerical_columns"], task = "classification", output_dim = len(data["classes"]),
-                            event_level = False, model_name = model_name, **ARCH_KWARGS[architecture])
+                            data["numerical_columns"], task = task, output_dim = len(data["classes"]),
+                            model_name = model_name, **ARCH_KWARGS[architecture])
                         y_train_fit = data["y_train"]
                     else:
                         model = model_module.build_model(
                             data["max_len"], data["vocab_sizes"], data["categorical_columns"],
-                            data["numerical_columns"], task = "regression", model_name = model_name,
+                            data["numerical_columns"], task = task, model_name = model_name,
                             **ARCH_KWARGS[architecture])
                         y_train_fit = data["y_train"].reshape(-1, 1)
 
                     history = model_module.train_model(
                         model, data["X_train"], y_train_fit, num_epochs = EPOCHS, batch_size = BATCH_SIZE,
-                        checkpoint_path = checkpoint_path, verbose = 2,
+                        checkpoint_path = partial_path, verbose = 2,
                         early_stopping_patience = EARLY_STOPPING_PATIENCE, reduce_lr_patience = REDUCE_LR_PATIENCE)
                     best_epoch = int(np.argmin(history.history["val_loss"])) + 1
+                    os.replace(partial_path, checkpoint_path)
                     model = load_model(checkpoint_path)
                 train_seconds = time.perf_counter() - t0
 

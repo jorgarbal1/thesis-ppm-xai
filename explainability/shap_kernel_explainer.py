@@ -1,74 +1,68 @@
 import numpy as np
 import shap
 
-from preprocessing.processor import Task
+from explainability.utils import build_units_layout, check_length, explained_classes, explained_model, output_scale
 
 
-def explain_shap(model, model_module, task, prefix, length, feature_names, class_idx = None, y_minmax = None,
-                  nsamples = 8000, l1_reg = 0, seed = 0):
-    """KernelSHAP against an all-zero baseline. For regression explains the model output transformed to
-    days; for classification, the logits.
-    Args:
-        model: the trained model to explain
-        model_module: the model's own module (models/lstm/model.py or models/transformer/model.py)
-        task: Task.NEXT_ACTIVITY or Task.REMAINING_TIME
-        prefix: (max_len, F) for one prefix, or (B, max_len, F) for a batch
-        length: real (unpadded) length of the prefix(es) being explained
-        feature_names: column names in the same order as the F axis of prefix
-        class_idx: classification only: fixed class for the whole batch, or None for each row's own predicted
-            class
-        y_minmax: regression only: (y_min, y_max) in seconds the target was scaled with
-        nsamples: shap.KernelExplainer's own nsamples
-        l1_reg: shap.KernelExplainer's own l1_reg (0 = dense solve, no feature selection)
-        seed: random seed for the coalition sampling
-
-    Returns (matrix, gap): single-prefix mode gives a (length, F) matrix and a float; batch mode gives a
-    (B, length, F) matrix and a (B,) array. gap is f(x) - f(baseline), for a completeness check against
-    matrix.sum()."""
-    if prefix.ndim == 3:
-        rows, gaps = [], []
-        for b in range(prefix.shape[0]):
-            matrix_b, gap_b = explain_shap(model, model_module, task, prefix[b], length, feature_names,
-                                            class_idx = class_idx, y_minmax = y_minmax, nsamples = nsamples,
-                                            l1_reg = l1_reg, seed = seed)
-            rows.append(matrix_b)
-            gaps.append(gap_b)
-        return np.stack(rows, axis = 0), np.array(gaps)
-
-    max_len, F = prefix.shape
+def _unit_embedding_cells(layout, column_blocks, length, max_len, width):
+    """(n_units, max_len, E) 0/1 table of the embedding cells each unit owns: its whole block of embedding columns,
+    in one row for an event unit and in every real row for a case unit."""
+    owns = np.zeros((len(layout), max_len, width), dtype = np.float32)
     start = max_len - length
-    padding_block = prefix[:start].astype(np.float32)
+    for i, (kind, name, t) in enumerate(layout):
+        rows = slice(start + t, start + t + 1) if kind == "event" else slice(start, max_len)
+        owns[i, rows, column_blocks[name]] = 1.0
+    return owns
 
-    if task == Task.REMAINING_TIME:
-        f_raw = lambda x: model.predict(x, verbose = 0)[:, 0]
-    else:
-        raw_logits_model = model_module.build_raw_logits_model(model)
-        if class_idx is None:
-            class_idx = int(np.argmax(raw_logits_model.predict(prefix[None, ...], verbose = 0)[0]))
-        f_raw = lambda x: raw_logits_model.predict(x, verbose = 0)[:, class_idx]
+
+def _coalitions_to_z(coalitions, owns, z_x, z_b):
+    """(n, n_units) 0/1 coalitions -> (n, max_len, E) model inputs: the cells of present units take z_x, those of
+    absent units z_b (every real cell belongs to exactly one unit, so a block always switches as a whole)."""
+    present = np.tensordot(coalitions.astype(np.float32), owns, axes = 1) > 0.5
+    return np.where(present, z_x, z_b)
+
+
+def explain_shap(model, model_module, task, prefix, length, baseline_builder, column_blocks, feature_names,
+                 columns_info, class_idx = None, y_minmax = None, nsamples = 8000, l1_reg = 0, seed = 0):
+    """KernelSHAP of the regression output (in days) or of the classification logit, one player per unit, in
+    embedding space: an absent unit takes its block from the baseline (the same reference as IG).
+    prefix: (max_len, F) or a (B, max_len, F) batch of the same length. baseline_builder:
+    utils.build_central_baseline. class_idx: fixed class, or None for each row's predicted class.
+    Returns (units, completeness_error_pct), units in build_units_layout order."""
+    if prefix.ndim == 3:
+        out = [explain_shap(model, model_module, task, prefix[b], length, baseline_builder, column_blocks,
+                            feature_names, columns_info, class_idx = class_idx, y_minmax = y_minmax,
+                            nsamples = nsamples, l1_reg = l1_reg, seed = seed)
+               for b in range(prefix.shape[0])]
+        return np.stack([units for units, _ in out], axis = 0), np.array([err for _, err in out])
+
+    max_len = prefix.shape[0]
+    check_length(length, max_len)
+    layout, unit_names = build_units_layout(feature_names, columns_info)(length)
+    n_units = len(layout)
+
+    z_x = model_module.build_embed_model(model).predict(prefix[None, ...], verbose = 0)[0]
+    z_b = baseline_builder(length)
+    owns = _unit_embedding_cells(layout, column_blocks, length, max_len, z_x.shape[-1])
+
+    target_model = explained_model(model, model_module, task)
+    pick_col = int(explained_classes(target_model.predict(z_x[None, ...], verbose = 0), task, class_idx)[0])
 
     def f(coalitions):
-        n = coalitions.shape[0]
-        real_part = coalitions.reshape(n, length, F)
-        full = np.zeros((n, max_len, F), dtype = np.float32)
-        full[:, :start, :] = padding_block[None, ...]
-        full[:, start:, :] = real_part
-        return f_raw(full)
+        z = _coalitions_to_z(coalitions, owns, z_x, z_b)
+        return target_model.predict(z, verbose = 0, batch_size = 4096)[:, pick_col]
 
-    x_real = prefix[start:].astype(np.float32).reshape(1, -1)
-    baseline_real = np.zeros((1, length * F), dtype = np.float32)
+    gap = float(f(np.ones((1, n_units)))[0] - f(np.zeros((1, n_units)))[0])
 
-    f_x = float(f_raw(prefix[None, ...])[0])
-    f_baseline = float(f_raw(np.zeros((1, max_len, F), dtype = np.float32))[0])
-    gap = f_x - f_baseline
+    # shap's KernelExplainer samples coalitions with numpy's global RNG and ignores any seed argument
+    rng_state = np.random.get_state()
+    np.random.seed(seed)
+    try:
+        explainer = shap.KernelExplainer(f, np.zeros((1, n_units)), feature_names = unit_names)
+        phi = explainer.shap_values(np.ones((1, n_units)), nsamples = nsamples, l1_reg = l1_reg, silent = True)
+    finally:
+        np.random.set_state(rng_state)
+    units = np.asarray(phi, dtype = np.float64).reshape(-1)
 
-    explainer = shap.KernelExplainer(f, baseline_real, seed = seed)
-    shap_values = explainer.shap_values(x_real, nsamples = nsamples, l1_reg = l1_reg)
-    matrix = np.asarray(shap_values).reshape(length, F)
-
-    if task == Task.REMAINING_TIME:
-        y_min, y_max = y_minmax
-        matrix = matrix * ((y_max - y_min) / 86400.0)
-        gap = gap * ((y_max - y_min) / 86400.0)
-
-    return matrix, gap
+    completeness_error_pct = abs(gap - units.sum()) / abs(gap) * 100 if gap != 0 else np.nan
+    return units * output_scale(task, y_minmax), float(completeness_error_pct)
