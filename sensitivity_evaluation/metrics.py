@@ -16,20 +16,49 @@ def compute_Lp_norm_diff(vec1, vec2, p_norm=2, normalize_to_relative_change=True
     return norm_diff
 
 
-def build_representation_vector(x, row_start, length, feature_names, numerical_columns, categorical_columns,
-                                 embeddings_by_var):
-    """Flattens one prefix into a single vector: numerical columns as-is, categoricals as their embedding."""
+def _train_cells(X, k_array, col, event_level):
+    """Values of one column over the real cells of the training prefixes (a case variable: its first real row only)."""
+    max_len = X.shape[1]
+    first = max_len - (k_array.astype(int) + 1)
+    if not event_level:
+        return X[np.arange(len(X)), first, col]
+    return X[:, :, col][np.arange(max_len)[None, :] >= first[:, None]]
+
+
+def fit_input_scaler(X_train, train_k, numerical_columns, categorical_columns, columns_info, embeddings_by_var):
+    """Training RMS of each variable (of its values, or of its embedding norms): dividing by it gives a typical cell norm of 1."""
+    scaler = {"numeric": {}, "categorical": {}}
+    for name, col in numerical_columns.items():
+        values = _train_cells(X_train, train_k, col, columns_info[name] == "event").astype(np.float64)
+        scaler["numeric"][name] = np.sqrt(np.mean(values ** 2)) or 1.0
+    for name, col in categorical_columns.items():
+        labels = _train_cells(X_train, train_k, col, columns_info[name] == "event").astype(int)
+        norms = np.linalg.norm(embeddings_by_var[name][labels], axis = 1)
+        scaler["categorical"][name] = (embeddings_by_var[name], np.sqrt(np.mean(norms ** 2)) or 1.0)
+    return scaler
+
+
+def representation_pieces(x, row_start, length, feature_names, numerical_columns, categorical_columns, columns_info,
+                          input_scaler):
+    """[(variable, scaled values)] of one prefix: every real row of an event variable, the first real row of a case variable."""
     pieces = []
     for name in feature_names:
+        rows = slice(row_start, row_start + length) if columns_info[name] == "event" else slice(row_start, row_start + 1)
         if name in numerical_columns:
-            col = numerical_columns[name]
-            pieces.append(x[row_start:row_start + length, col].astype(np.float64))
+            rms = input_scaler["numeric"][name]
+            pieces.append((name, x[rows, numerical_columns[name]].astype(np.float64) / rms))
         elif name in categorical_columns:
-            col = categorical_columns[name]
-            embedding = embeddings_by_var[name]
-            labels = x[row_start:row_start + length, col].astype(int)
-            pieces.append(embedding[labels].reshape(-1).astype(np.float64))
-    return np.concatenate(pieces, axis=0)
+            embedding, rms = input_scaler["categorical"][name]
+            labels = x[rows, categorical_columns[name]].astype(int)
+            pieces.append((name, (embedding[labels] / rms).reshape(-1).astype(np.float64)))
+    return pieces
+
+
+def build_representation_vector(x, row_start, length, feature_names, numerical_columns, categorical_columns,
+                                columns_info, input_scaler):
+    """Flattens one prefix into the vector RIS compares: see representation_pieces."""
+    return np.concatenate([values for _, values in representation_pieces(
+        x, row_start, length, feature_names, numerical_columns, categorical_columns, columns_info, input_scaler)])
 
 
 def relative_stability_montecarlo_v4(
@@ -37,7 +66,7 @@ def relative_stability_montecarlo_v4(
     numerical_columns, categorical_columns, columns_info, numerical_minmax,
     gap_columns, implicit_cumulative_columns, percent_cells_numeric, noise_scale, min_noise,
     sampling_distributions_by_var, percent_cells_categorical,
-    embeddings_by_var, n_samples, rng, y_minmax, p_norm=2,
+    input_scaler, n_samples, rng, y_minmax, p_norm=2,
 ):
     """Monte Carlo RIS/ROS over n_samples perturbations of one prefix.
 
@@ -67,13 +96,13 @@ def relative_stability_montecarlo_v4(
 
     e_x, e_x_prime_batch = e_full[0], e_full[1:]
     x_repr = build_representation_vector(prefix, row_start, length, feature_names, numerical_columns,
-                                         categorical_columns, embeddings_by_var)
+                                         categorical_columns, columns_info, input_scaler)
     h_x_days = to_days(h_full[0])
 
     ris_samples, ros_samples = [], []
     for i in range(n_samples):
         xprime_repr = build_representation_vector(perturbed_list[i], row_start, length, feature_names,
-                                                    numerical_columns, categorical_columns, embeddings_by_var)
+                                                    numerical_columns, categorical_columns, columns_info, input_scaler)
         h_xprime_days = to_days(h_full[1 + i])
 
         exp_diff = compute_Lp_norm_diff(e_x, e_x_prime_batch[i], p_norm, normalize_to_relative_change=True)
@@ -127,7 +156,7 @@ def relative_stability_montecarlo_v4_with_agreement(
     numerical_columns, categorical_columns, columns_info, numerical_minmax,
     gap_columns, implicit_cumulative_columns, percent_cells_numeric, noise_scale, min_noise,
     sampling_distributions_by_var, percent_cells_categorical,
-    embeddings_by_var, n_samples, rng, y_minmax, k_agreement, p_norm=2,
+    input_scaler, n_samples, rng, y_minmax, k_agreement, p_norm=2,
 ):
     """Same Monte Carlo pass as relative_stability_montecarlo_v4, plus Feature/Rank Agreement per perturbation.
 
@@ -158,13 +187,13 @@ def relative_stability_montecarlo_v4_with_agreement(
 
     e_x, e_x_prime_batch = e_full[0], e_full[1:]
     x_repr = build_representation_vector(prefix, row_start, length, feature_names, numerical_columns,
-                                         categorical_columns, embeddings_by_var)
+                                         categorical_columns, columns_info, input_scaler)
     h_x_days = to_days(h_full[0])
 
     ris_samples, ros_samples, fa_samples, ra_samples = [], [], [], []
     for i in range(n_samples):
         xprime_repr = build_representation_vector(perturbed_list[i], row_start, length, feature_names,
-                                                    numerical_columns, categorical_columns, embeddings_by_var)
+                                                    numerical_columns, categorical_columns, columns_info, input_scaler)
         h_xprime_days = to_days(h_full[1 + i])
 
         exp_diff = compute_Lp_norm_diff(e_x, e_x_prime_batch[i], p_norm, normalize_to_relative_change=True)
