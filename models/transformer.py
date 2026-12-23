@@ -10,7 +10,7 @@ from keras.saving import register_keras_serializable
 from models.common import (embed_dim_for, build_embed_model, build_explain_model, build_logits_model,
                             build_raw_logits_model, train_model)
 from models.layers import CategoricalEmbedding, gather_columns
-from preprocessing.processor import Task
+from preprocessing.task import Task
 
 
 @register_keras_serializable(package = "ppm_xai")

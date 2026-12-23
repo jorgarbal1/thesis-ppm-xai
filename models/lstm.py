@@ -7,7 +7,7 @@ from keras.models import Model
 from models.common import (embed_dim_for, build_embed_model, build_explain_model, build_logits_model,
                             build_raw_logits_model, train_model)
 from models.layers import CategoricalEmbedding, gather_columns
-from preprocessing.processor import Task
+from preprocessing.task import Task
 
 
 def build_model(max_len, vocab_sizes, categorical_columns, numerical_columns,

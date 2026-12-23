@@ -1,15 +1,10 @@
 import os
 import json
-import enum
 import pandas as pd
 import numpy as np
 from multiprocessing import Pool
 
-
-@enum.unique
-class Task(enum.Enum):
-    NEXT_ACTIVITY = "next_activity"
-    REMAINING_TIME = "remaining_time"
+from preprocessing.task import Task  # re-exported: `from preprocessing.processor import Task` keeps working
 
 
 class MultiLogsDataProcessor:
