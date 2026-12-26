@@ -85,7 +85,7 @@ trained_models/full/
 
 ### Origin and terms of use of the data
 
-The logs are the BPI Challenge event logs by Boudewijn van Dongen (Eindhoven University of Technology). The Figshare items contain derived data and are therefore released for non-commercial use (CC BY-NC 4.0), keeping the acknowledgement of the original authors. Please cite the original datasets:
+The logs are the BPI Challenge event logs by Boudewijn van Dongen (Eindhoven University of Technology). The Figshare items contain data derived from these logs and are published under CC BY 4.0 (Figshare does not offer a non-commercial licence). The terms of the original logs, listed below, still apply to the derived data: please keep the acknowledgement of the original authors and cite the original datasets:
 
 - BPI Challenge 2012: https://doi.org/10.4121/uuid:3926db30-f712-4394-aebc-75976070e91f
 - BPI Challenge 2017: https://doi.org/10.4121/uuid:5f3067df-f10b-45da-b98b-86ae4c7a310b
