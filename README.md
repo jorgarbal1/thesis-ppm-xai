@@ -25,7 +25,11 @@ The event logs, the processed datasets and the trained models are not stored in 
 | Processed datasets | output of `preprocessing/processor_v2.py` for 6 logs x 2 tasks | `processed_datasets/full/` |
 | Trained models | LSTM and Transformer checkpoints, 6 logs x 2 tasks | `trained_models/full/` |
 
-DOIs: to be added when the items are published.
+DOIs:
+
+- Raw event logs: [10.6084/m9.figshare.35483941](https://doi.org/10.6084/m9.figshare.35483941)
+- Processed datasets: [10.6084/m9.figshare.35484118](https://doi.org/10.6084/m9.figshare.35484118)
+- Trained models: [10.6084/m9.figshare.35484133](https://doi.org/10.6084/m9.figshare.35484133)
 
 ```bash
 python scripts/fetch_artifacts.py                                          # everything (about 550 MB)

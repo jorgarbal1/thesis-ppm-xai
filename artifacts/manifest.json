@@ -5,7 +5,7 @@
   "items": {
     "raw": {
       "figshare_id": 35483941,
-      "doi": null,
+      "doi": "10.6084/m9.figshare.35483941",
       "files": [
         {
           "name": "bpic2012.csv",
@@ -83,7 +83,7 @@
     },
     "processed": {
       "figshare_id": 35484118,
-      "doi": null,
+      "doi": "10.6084/m9.figshare.35484118",
       "files": [
         {
           "name": "bpic12_a_next_activity.zip",
@@ -413,7 +413,7 @@
     },
     "models": {
       "figshare_id": 35484133,
-      "doi": null,
+      "doi": "10.6084/m9.figshare.35484133",
       "files": [
         {
           "name": "bpic12_a_next_activity.zip",
