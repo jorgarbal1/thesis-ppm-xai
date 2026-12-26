@@ -1,6 +1,7 @@
 """Same as train_full_sweep.py (6 datasets x 2 tasks x 2 architectures = 24 combinations, same models and training), but
 preprocessing with processor_v2 (Weytjens & De Weerdt / SuTraN data protocol) and the same loader. Everything is written to
-processed_datasets/full_sweep_v2/ and experiments/full_sweep_v2/, so nothing of the original sweep is touched or reused.
+processed_datasets/full/<dataset>_<task>/ (train, test, metadata) and trained_models/full/<dataset>_<task>/ (lstm.keras,
+transformer.keras) plus results.csv and results_by_length.csv, so nothing of the original sweep is touched or reused.
 
 Resumable at 3 levels (checked in this order):
   1. results.csv already has a row for (dataset, task, architecture) -> combination skipped entirely.
@@ -31,12 +32,12 @@ from models import lstm as lstm_model
 from models import transformer as transformer_model
 
 DATA_DIR = os.path.join(REPO, "data")
-PROCESSED_ROOT = os.path.join(REPO, "processed_datasets", "full_sweep_v2")
-EXPERIMENTS_ROOT = os.path.join(REPO, "experiments", "full_sweep_v2")
-RESULTS_CSV = os.path.join(EXPERIMENTS_ROOT, "results.csv")
+PROCESSED_ROOT = os.path.join(REPO, "processed_datasets", "full")
+MODELS_ROOT = os.path.join(REPO, "trained_models", "full")
+RESULTS_CSV = os.path.join(MODELS_ROOT, "results.csv")
 RESULT_FIELDS = ["dataset", "task", "architecture", "metric_name", "metric_value", "best_epoch",
                   "train_seconds", "n_train", "n_test", "checkpoint_path", "timestamp"]
-BY_LENGTH_CSV = os.path.join(EXPERIMENTS_ROOT, "results_by_length.csv")
+BY_LENGTH_CSV = os.path.join(MODELS_ROOT, "results_by_length.csv")
 BY_LENGTH_FIELDS = ["dataset", "task", "architecture", "prefix_length", "metric_name", "metric_value",
                      "n_test", "timestamp"]
 
@@ -155,7 +156,7 @@ def main():
 
         for task in [Task.NEXT_ACTIVITY, Task.REMAINING_TIME]:
             name = f"{dataset_key}_{task.value}"
-            processed_dir = os.path.join(PROCESSED_ROOT, name, "processed_multi")
+            processed_dir = os.path.join(PROCESSED_ROOT, name)
 
             if processed_dir_ready(processed_dir, task):
                 print(f"[preprocess] {name}: already done this run, skipping")
@@ -180,8 +181,7 @@ def main():
                     continue
 
                 model_module = lstm_model if architecture == "lstm" else transformer_model
-                checkpoint_path = os.path.join(EXPERIMENTS_ROOT, name, f"{task.value}_{architecture}",
-                                                "model", f"best_model_{task.value}.keras")
+                checkpoint_path = os.path.join(MODELS_ROOT, name, f"{architecture}.keras")
                 partial_path = checkpoint_path.replace(".keras", ".partial.keras")
 
                 t0 = time.perf_counter()
@@ -235,7 +235,7 @@ def main():
                     "metric_name": metric_name, "metric_value": f"{metric_value:.6f}",
                     "best_epoch": best_epoch, "train_seconds": f"{train_seconds:.1f}",
                     "n_train": data["X_train"].shape[0], "n_test": data["X_test"].shape[0],
-                    "checkpoint_path": checkpoint_path, "timestamp": timestamp,
+                    "checkpoint_path": os.path.relpath(checkpoint_path, REPO).replace(os.sep, "/"), "timestamp": timestamp,
                 })
 
     print("\nAll combinations done.")

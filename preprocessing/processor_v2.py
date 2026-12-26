@@ -90,9 +90,8 @@ class MultiLogsDataProcessor:
         self._dir_path = dir_path
         self._first_valid_k = {}
 
-        if not os.path.exists(f"{dir_path}/{self._name}/processed_multi"):
-            os.makedirs(f"{dir_path}/{self._name}/processed_multi")
-        self._dir_path = f"{self._dir_path}/{self._name}/processed_multi"
+        os.makedirs(f"{dir_path}/{self._name}", exist_ok = True)
+        self._dir_path = f"{self._dir_path}/{self._name}"
         self._pool = pool
 
     def _load_df(self, sort_temporally = False):
