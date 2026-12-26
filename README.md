@@ -15,36 +15,80 @@ pip install -r requirements.txt
 
 ## Usage
 
-### Data
+### Data and trained models (Figshare)
 
-Raw event logs are not included in this repository. Download the BPI Challenge logs from [4TU.ResearchData](https://data.4tu.nl/) and place the CSVs under `data/`:
-- BPIC12 (complete, A, W complete)
-- BPIC17 (complete)
-- BPIC20 (Request for Payment, Permit log)
+The event logs, the processed datasets and the trained models are not stored in Git. They are published on Figshare as three items, and `scripts/fetch_artifacts.py` downloads them and puts them where the code reads them (it checks the size and md5 of every file and skips what is already in place):
+
+| Item | Content | Goes to |
+|---|---|---|
+| Raw event logs | CSV conversions of BPIC 2012, 2017 and 2020 | `data/` |
+| Processed datasets | output of `preprocessing/processor_v2.py` for 6 logs x 2 tasks | `processed_datasets/full/` |
+| Trained models | LSTM and Transformer checkpoints, 6 logs x 2 tasks | `trained_models/full/` |
+
+DOIs: to be added when the items are published.
+
+```bash
+python scripts/fetch_artifacts.py                                          # everything (about 550 MB)
+python scripts/fetch_artifacts.py --items processed models --datasets bpic12_a   # only BPIC12 A (small)
+python scripts/fetch_artifacts.py --dry-run                                # lists what would be downloaded
+```
+
+Datasets: `bpic12_complete`, `bpic12_a`, `bpic12_wc`, `bpic17_complete`, `bpic20_rfp`, `bpic20_permit`. Tasks: `next_activity`, `remaining_time` (`--tasks` filters them).
+
+### Checking the published data
+
+Two scripts check that what is downloaded is what the code produces. Both accept `--datasets` and `--tasks`, print one line per check and exit with status 0 only if everything matches.
+
+```bash
+# the trained models reproduce the metrics of trained_models/full/results.csv (overall and for every prefix length)
+python scripts/fetch_artifacts.py --items processed models --datasets bpic12_a
+python scripts/evaluate_checkpoints.py --datasets bpic12_a
+
+# processing the raw logs again gives exactly the published processed datasets
+python scripts/fetch_artifacts.py --items raw processed --datasets bpic12_a
+python scripts/verify_preprocessing.py --datasets bpic12_a
+```
+
+Without `--datasets` they check the 24 checkpoints and the 12 processed datasets (BPIC17 takes a few minutes to process). If something is missing, the scripts print the `fetch_artifacts.py` command that downloads it. The evaluation compares with a tolerance of `1e-5` (`--tol`), because a different CPU or TensorFlow build can change the last decimals.
+
+`results.csv` also records the best epoch of each model. A few Transformer models for remaining time reach their best validation loss in the first epochs (`best_epoch` of 1 to 5): the predictors are the object explained in this work, and tuning them was not its goal.
 
 ### Running the full pipeline
 
-Preprocessing, training and test evaluation (overall and by prefix length) for all dataset x task x architecture combinations are run with a single resumable script:
+Preprocessing, training and test evaluation (overall and by prefix length) for all dataset x task x architecture combinations run with a single resumable script. It needs the raw logs in `data/` (`python scripts/fetch_artifacts.py --items raw`):
 
 ```bash
-python scripts/train_full_sweep.py
+python scripts/train_full_sweep_v2.py
 ```
 
-This writes processed datasets to `processed_datasets/full_sweep/`, trained model checkpoints and metrics to `experiments/full_sweep/`. Re-running the script skips any dataset, model or result already produced.
+This writes the processed datasets to `processed_datasets/full/` and the checkpoints and metrics to `trained_models/full/`. Re-running it skips any dataset, model or result already produced, so with the downloaded models it trains nothing; to train again, move `trained_models/full/` away first.
 
 ### Data structure
 
 ```
-data/                                   
-processed_datasets/full_sweep/<name>/processed_multi/
-    metadata.json
+data/                                      raw logs (bpic2012*.csv, bpic2017*.csv, bpic20_*.csv)
+processed_datasets/full/<dataset>_<task>/
     <task>_train.csv
     <task>_test.csv
-experiments/full_sweep/
-    results.csv                         
-    results_by_length.csv               
-    <name>/<task>_<architecture>/model/best_model_<task>.keras
+    metadata.json
+    preprocessing_report.json
+trained_models/full/
+    results.csv
+    results_by_length.csv
+    <dataset>_<task>/lstm.keras
+    <dataset>_<task>/transformer.keras
 ```
+
+### Origin and terms of use of the data
+
+The logs are the BPI Challenge event logs by Boudewijn van Dongen (Eindhoven University of Technology). The Figshare items contain derived data and are therefore released for non-commercial use (CC BY-NC 4.0), keeping the acknowledgement of the original authors. Please cite the original datasets:
+
+- BPI Challenge 2012: https://doi.org/10.4121/uuid:3926db30-f712-4394-aebc-75976070e91f
+- BPI Challenge 2017: https://doi.org/10.4121/uuid:5f3067df-f10b-45da-b98b-86ae4c7a310b
+- BPI Challenge 2020, Request For Payment: https://doi.org/10.4121/uuid:895b26fb-6f25-46eb-9e48-0dca26fcd030
+- BPI Challenge 2020, Travel Permit Data: https://doi.org/10.4121/uuid:ea03d361-a7cd-4f5e-83d8-5fbdf0362550
+
+BPIC 2012 and 2017 are under the 4TU General Terms of Use, BPIC 2020 under CC BY-NC 4.0.
 
 ### Explainability
 
