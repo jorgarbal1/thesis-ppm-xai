@@ -1,0 +1,649 @@
+{
+  "version": 1,
+  "sweep": "full",
+  "figshare_project_id": 287026,
+  "items": {
+    "raw": {
+      "figshare_id": 35483941,
+      "doi": null,
+      "files": [
+        {
+          "name": "bpic2012.csv",
+          "size": 29118074,
+          "md5": "0389f73bda773e86f4ad23397b640574",
+          "zip": false,
+          "extract_to": "data",
+          "dataset": null,
+          "task": null
+        },
+        {
+          "name": "bpic2012_A.csv",
+          "size": 6553022,
+          "md5": "b5879e34f4cb00bd6282e84092f060e6",
+          "zip": false,
+          "extract_to": "data",
+          "dataset": "bpic12_a",
+          "task": null
+        },
+        {
+          "name": "bpic2012_WC.csv",
+          "size": 8513444,
+          "md5": "81e3ac1eaac548bdefae226b2248d80d",
+          "zip": false,
+          "extract_to": "data",
+          "dataset": "bpic12_wc",
+          "task": null
+        },
+        {
+          "name": "bpic2012_complete.csv",
+          "size": 18369023,
+          "md5": "6dcabfe97d70617eee78632c99f29ec1",
+          "zip": false,
+          "extract_to": "data",
+          "dataset": "bpic12_complete",
+          "task": null
+        },
+        {
+          "name": "bpic2017.csv",
+          "size": 208694666,
+          "md5": "63feaab10b51f5e34d7d2f311bdb0948",
+          "zip": false,
+          "extract_to": "data",
+          "dataset": null,
+          "task": null
+        },
+        {
+          "name": "bpic2017_complete.csv",
+          "size": 83882114,
+          "md5": "3329bb2f58534cc93019f7a7c91ae4fd",
+          "zip": false,
+          "extract_to": "data",
+          "dataset": "bpic17_complete",
+          "task": null
+        },
+        {
+          "name": "bpic20_permitlog.csv",
+          "size": 47654084,
+          "md5": "f55542cd75c3cf44eb7acf73bec5db42",
+          "zip": false,
+          "extract_to": "data",
+          "dataset": "bpic20_permit",
+          "task": null
+        },
+        {
+          "name": "bpic20_requestforpayment.csv",
+          "size": 9988758,
+          "md5": "a780ddc1a020cf21c0ffaa51d7626ca5",
+          "zip": false,
+          "extract_to": "data",
+          "dataset": "bpic20_rfp",
+          "task": null
+        }
+      ]
+    },
+    "processed": {
+      "figshare_id": 35484118,
+      "doi": null,
+      "files": [
+        {
+          "name": "bpic12_a_next_activity.zip",
+          "size": 497229,
+          "md5": "031a02e8b0d34158c5c728f12ba2705a",
+          "zip": true,
+          "extract_to": ".",
+          "dataset": "bpic12_a",
+          "task": "next_activity",
+          "members": [
+            {
+              "path": "processed_datasets/full/bpic12_a_next_activity/metadata.json",
+              "size": 1454
+            },
+            {
+              "path": "processed_datasets/full/bpic12_a_next_activity/next_activity_test.csv",
+              "size": 971325
+            },
+            {
+              "path": "processed_datasets/full/bpic12_a_next_activity/next_activity_train.csv",
+              "size": 3824750
+            },
+            {
+              "path": "processed_datasets/full/bpic12_a_next_activity/preprocessing_report.json",
+              "size": 249
+            }
+          ]
+        },
+        {
+          "name": "bpic12_a_remaining_time.zip",
+          "size": 457370,
+          "md5": "6f4a4e53bcdcf67e35985fb7f6bfed4b",
+          "zip": true,
+          "extract_to": ".",
+          "dataset": "bpic12_a",
+          "task": "remaining_time",
+          "members": [
+            {
+              "path": "processed_datasets/full/bpic12_a_remaining_time/metadata.json",
+              "size": 1454
+            },
+            {
+              "path": "processed_datasets/full/bpic12_a_remaining_time/preprocessing_report.json",
+              "size": 249
+            },
+            {
+              "path": "processed_datasets/full/bpic12_a_remaining_time/remaining_time_test.csv",
+              "size": 675931
+            },
+            {
+              "path": "processed_datasets/full/bpic12_a_remaining_time/remaining_time_train.csv",
+              "size": 2884432
+            }
+          ]
+        },
+        {
+          "name": "bpic12_complete_next_activity.zip",
+          "size": 2580513,
+          "md5": "bb5ee187e3eff110ae986535ea244add",
+          "zip": true,
+          "extract_to": ".",
+          "dataset": "bpic12_complete",
+          "task": "next_activity",
+          "members": [
+            {
+              "path": "processed_datasets/full/bpic12_complete_next_activity/metadata.json",
+              "size": 2158
+            },
+            {
+              "path": "processed_datasets/full/bpic12_complete_next_activity/next_activity_test.csv",
+              "size": 10187002
+            },
+            {
+              "path": "processed_datasets/full/bpic12_complete_next_activity/next_activity_train.csv",
+              "size": 34903093
+            },
+            {
+              "path": "processed_datasets/full/bpic12_complete_next_activity/preprocessing_report.json",
+              "size": 250
+            }
+          ]
+        },
+        {
+          "name": "bpic12_complete_remaining_time.zip",
+          "size": 2629912,
+          "md5": "3e600136ceb6ae112049b57a55e38106",
+          "zip": true,
+          "extract_to": ".",
+          "dataset": "bpic12_complete",
+          "task": "remaining_time",
+          "members": [
+            {
+              "path": "processed_datasets/full/bpic12_complete_remaining_time/metadata.json",
+              "size": 2158
+            },
+            {
+              "path": "processed_datasets/full/bpic12_complete_remaining_time/preprocessing_report.json",
+              "size": 250
+            },
+            {
+              "path": "processed_datasets/full/bpic12_complete_remaining_time/remaining_time_test.csv",
+              "size": 9744121
+            },
+            {
+              "path": "processed_datasets/full/bpic12_complete_remaining_time/remaining_time_train.csv",
+              "size": 33520303
+            }
+          ]
+        },
+        {
+          "name": "bpic12_wc_next_activity.zip",
+          "size": 965333,
+          "md5": "3724522c46173a738222ef6822306d48",
+          "zip": true,
+          "extract_to": ".",
+          "dataset": "bpic12_wc",
+          "task": "next_activity",
+          "members": [
+            {
+              "path": "processed_datasets/full/bpic12_wc_next_activity/metadata.json",
+              "size": 1381
+            },
+            {
+              "path": "processed_datasets/full/bpic12_wc_next_activity/next_activity_test.csv",
+              "size": 3327172
+            },
+            {
+              "path": "processed_datasets/full/bpic12_wc_next_activity/next_activity_train.csv",
+              "size": 9713106
+            },
+            {
+              "path": "processed_datasets/full/bpic12_wc_next_activity/preprocessing_report.json",
+              "size": 247
+            }
+          ]
+        },
+        {
+          "name": "bpic12_wc_remaining_time.zip",
+          "size": 1124155,
+          "md5": "4ca3df326ac4a1417b55b21b4167e45d",
+          "zip": true,
+          "extract_to": ".",
+          "dataset": "bpic12_wc",
+          "task": "remaining_time",
+          "members": [
+            {
+              "path": "processed_datasets/full/bpic12_wc_remaining_time/metadata.json",
+              "size": 1381
+            },
+            {
+              "path": "processed_datasets/full/bpic12_wc_remaining_time/preprocessing_report.json",
+              "size": 247
+            },
+            {
+              "path": "processed_datasets/full/bpic12_wc_remaining_time/remaining_time_test.csv",
+              "size": 3194911
+            },
+            {
+              "path": "processed_datasets/full/bpic12_wc_remaining_time/remaining_time_train.csv",
+              "size": 9310595
+            }
+          ]
+        },
+        {
+          "name": "bpic17_complete_next_activity.zip",
+          "size": 16608728,
+          "md5": "68f82903c58274934bea8fd3bc600959",
+          "zip": true,
+          "extract_to": ".",
+          "dataset": "bpic17_complete",
+          "task": "next_activity",
+          "members": [
+            {
+              "path": "processed_datasets/full/bpic17_complete_next_activity/metadata.json",
+              "size": 4212
+            },
+            {
+              "path": "processed_datasets/full/bpic17_complete_next_activity/next_activity_test.csv",
+              "size": 68533031
+            },
+            {
+              "path": "processed_datasets/full/bpic17_complete_next_activity/next_activity_train.csv",
+              "size": 215162481
+            },
+            {
+              "path": "processed_datasets/full/bpic17_complete_next_activity/preprocessing_report.json",
+              "size": 252
+            }
+          ]
+        },
+        {
+          "name": "bpic17_complete_remaining_time.zip",
+          "size": 14500444,
+          "md5": "f69f551df1c50f9cd6f3c60d5dd04277",
+          "zip": true,
+          "extract_to": ".",
+          "dataset": "bpic17_complete",
+          "task": "remaining_time",
+          "members": [
+            {
+              "path": "processed_datasets/full/bpic17_complete_remaining_time/metadata.json",
+              "size": 4212
+            },
+            {
+              "path": "processed_datasets/full/bpic17_complete_remaining_time/preprocessing_report.json",
+              "size": 252
+            },
+            {
+              "path": "processed_datasets/full/bpic17_complete_remaining_time/remaining_time_test.csv",
+              "size": 55362077
+            },
+            {
+              "path": "processed_datasets/full/bpic17_complete_remaining_time/remaining_time_train.csv",
+              "size": 177152681
+            }
+          ]
+        },
+        {
+          "name": "bpic20_permit_next_activity.zip",
+          "size": 2588763,
+          "md5": "dc321ae54b15d7f693cd81dcb8239e96",
+          "zip": true,
+          "extract_to": ".",
+          "dataset": "bpic20_permit",
+          "task": "next_activity",
+          "members": [
+            {
+              "path": "processed_datasets/full/bpic20_permit_next_activity/metadata.json",
+              "size": 9559
+            },
+            {
+              "path": "processed_datasets/full/bpic20_permit_next_activity/next_activity_test.csv",
+              "size": 19368906
+            },
+            {
+              "path": "processed_datasets/full/bpic20_permit_next_activity/next_activity_train.csv",
+              "size": 40836485
+            },
+            {
+              "path": "processed_datasets/full/bpic20_permit_next_activity/preprocessing_report.json",
+              "size": 249
+            }
+          ]
+        },
+        {
+          "name": "bpic20_permit_remaining_time.zip",
+          "size": 2745560,
+          "md5": "a0e91a180a686b4f6c9681b80edb2e0a",
+          "zip": true,
+          "extract_to": ".",
+          "dataset": "bpic20_permit",
+          "task": "remaining_time",
+          "members": [
+            {
+              "path": "processed_datasets/full/bpic20_permit_remaining_time/metadata.json",
+              "size": 9559
+            },
+            {
+              "path": "processed_datasets/full/bpic20_permit_remaining_time/preprocessing_report.json",
+              "size": 249
+            },
+            {
+              "path": "processed_datasets/full/bpic20_permit_remaining_time/remaining_time_test.csv",
+              "size": 19019582
+            },
+            {
+              "path": "processed_datasets/full/bpic20_permit_remaining_time/remaining_time_train.csv",
+              "size": 40014204
+            }
+          ]
+        },
+        {
+          "name": "bpic20_rfp_next_activity.zip",
+          "size": 719896,
+          "md5": "de5d22efdc3b326a45ae9a14fbe2deb1",
+          "zip": true,
+          "extract_to": ".",
+          "dataset": "bpic20_rfp",
+          "task": "next_activity",
+          "members": [
+            {
+              "path": "processed_datasets/full/bpic20_rfp_next_activity/metadata.json",
+              "size": 4865
+            },
+            {
+              "path": "processed_datasets/full/bpic20_rfp_next_activity/next_activity_test.csv",
+              "size": 2498822
+            },
+            {
+              "path": "processed_datasets/full/bpic20_rfp_next_activity/next_activity_train.csv",
+              "size": 8683216
+            },
+            {
+              "path": "processed_datasets/full/bpic20_rfp_next_activity/preprocessing_report.json",
+              "size": 246
+            }
+          ]
+        },
+        {
+          "name": "bpic20_rfp_remaining_time.zip",
+          "size": 772283,
+          "md5": "40a5e6f44b93ee447a735c8e9dc51791",
+          "zip": true,
+          "extract_to": ".",
+          "dataset": "bpic20_rfp",
+          "task": "remaining_time",
+          "members": [
+            {
+              "path": "processed_datasets/full/bpic20_rfp_remaining_time/metadata.json",
+              "size": 4865
+            },
+            {
+              "path": "processed_datasets/full/bpic20_rfp_remaining_time/preprocessing_report.json",
+              "size": 246
+            },
+            {
+              "path": "processed_datasets/full/bpic20_rfp_remaining_time/remaining_time_test.csv",
+              "size": 2364987
+            },
+            {
+              "path": "processed_datasets/full/bpic20_rfp_remaining_time/remaining_time_train.csv",
+              "size": 8201269
+            }
+          ]
+        }
+      ]
+    },
+    "models": {
+      "figshare_id": 35484133,
+      "doi": null,
+      "files": [
+        {
+          "name": "bpic12_a_next_activity.zip",
+          "size": 7207500,
+          "md5": "a5ee9338cb32f09f3336154776da8f9a",
+          "zip": true,
+          "extract_to": ".",
+          "dataset": "bpic12_a",
+          "task": "next_activity",
+          "members": [
+            {
+              "path": "trained_models/full/bpic12_a_next_activity/lstm.keras",
+              "size": 7557506
+            },
+            {
+              "path": "trained_models/full/bpic12_a_next_activity/transformer.keras",
+              "size": 436178
+            }
+          ]
+        },
+        {
+          "name": "bpic12_a_remaining_time.zip",
+          "size": 7193521,
+          "md5": "a1d4a22367b794883e23fb9092bd868b",
+          "zip": true,
+          "extract_to": ".",
+          "dataset": "bpic12_a",
+          "task": "remaining_time",
+          "members": [
+            {
+              "path": "trained_models/full/bpic12_a_remaining_time/lstm.keras",
+              "size": 7545470
+            },
+            {
+              "path": "trained_models/full/bpic12_a_remaining_time/transformer.keras",
+              "size": 421126
+            }
+          ]
+        },
+        {
+          "name": "bpic12_complete_next_activity.zip",
+          "size": 7367285,
+          "md5": "2307b376bcaab7bf670fad70716a18ee",
+          "zip": true,
+          "extract_to": ".",
+          "dataset": "bpic12_complete",
+          "task": "next_activity",
+          "members": [
+            {
+              "path": "trained_models/full/bpic12_complete_next_activity/lstm.keras",
+              "size": 7596311
+            },
+            {
+              "path": "trained_models/full/bpic12_complete_next_activity/transformer.keras",
+              "size": 542459
+            }
+          ]
+        },
+        {
+          "name": "bpic12_complete_remaining_time.zip",
+          "size": 7288692,
+          "md5": "a384f85c926306cbb6090a4c0f852986",
+          "zip": true,
+          "extract_to": ".",
+          "dataset": "bpic12_complete",
+          "task": "remaining_time",
+          "members": [
+            {
+              "path": "trained_models/full/bpic12_complete_remaining_time/lstm.keras",
+              "size": 7568570
+            },
+            {
+              "path": "trained_models/full/bpic12_complete_remaining_time/transformer.keras",
+              "size": 507284
+            }
+          ]
+        },
+        {
+          "name": "bpic12_wc_next_activity.zip",
+          "size": 7119600,
+          "md5": "c5136b3a34b5ebfb5aee6ec6642088e8",
+          "zip": true,
+          "extract_to": ".",
+          "dataset": "bpic12_wc",
+          "task": "next_activity",
+          "members": [
+            {
+              "path": "trained_models/full/bpic12_wc_next_activity/lstm.keras",
+              "size": 7537678
+            },
+            {
+              "path": "trained_models/full/bpic12_wc_next_activity/transformer.keras",
+              "size": 383891
+            }
+          ]
+        },
+        {
+          "name": "bpic12_wc_remaining_time.zip",
+          "size": 7103036,
+          "md5": "d149f9f9ef485e5d58602fce1038e426",
+          "zip": true,
+          "extract_to": ".",
+          "dataset": "bpic12_wc",
+          "task": "remaining_time",
+          "members": [
+            {
+              "path": "trained_models/full/bpic12_wc_remaining_time/lstm.keras",
+              "size": 7529279
+            },
+            {
+              "path": "trained_models/full/bpic12_wc_remaining_time/transformer.keras",
+              "size": 373484
+            }
+          ]
+        },
+        {
+          "name": "bpic17_complete_next_activity.zip",
+          "size": 8059344,
+          "md5": "9599ad4787814e9b8ed9f8b97cad919c",
+          "zip": true,
+          "extract_to": ".",
+          "dataset": "bpic17_complete",
+          "task": "next_activity",
+          "members": [
+            {
+              "path": "trained_models/full/bpic17_complete_next_activity/lstm.keras",
+              "size": 7749045
+            },
+            {
+              "path": "trained_models/full/bpic17_complete_next_activity/transformer.keras",
+              "size": 1118358
+            }
+          ]
+        },
+        {
+          "name": "bpic17_complete_remaining_time.zip",
+          "size": 7950750,
+          "md5": "56df031d75f413c8cbb36e3431d73947",
+          "zip": true,
+          "extract_to": ".",
+          "dataset": "bpic17_complete",
+          "task": "remaining_time",
+          "members": [
+            {
+              "path": "trained_models/full/bpic17_complete_remaining_time/lstm.keras",
+              "size": 7720039
+            },
+            {
+              "path": "trained_models/full/bpic17_complete_remaining_time/transformer.keras",
+              "size": 1081960
+            }
+          ]
+        },
+        {
+          "name": "bpic20_permit_next_activity.zip",
+          "size": 8580541,
+          "md5": "46611d99ecef6bac7140a205ec87921f",
+          "zip": true,
+          "extract_to": ".",
+          "dataset": "bpic20_permit",
+          "task": "next_activity",
+          "members": [
+            {
+              "path": "trained_models/full/bpic20_permit_next_activity/lstm.keras",
+              "size": 7897760
+            },
+            {
+              "path": "trained_models/full/bpic20_permit_next_activity/transformer.keras",
+              "size": 1635665
+            }
+          ]
+        },
+        {
+          "name": "bpic20_permit_remaining_time.zip",
+          "size": 8474514,
+          "md5": "fadfce9c79aed3e0fb8fa1ead3add388",
+          "zip": true,
+          "extract_to": ".",
+          "dataset": "bpic20_permit",
+          "task": "remaining_time",
+          "members": [
+            {
+              "path": "trained_models/full/bpic20_permit_remaining_time/lstm.keras",
+              "size": 7836027
+            },
+            {
+              "path": "trained_models/full/bpic20_permit_remaining_time/transformer.keras",
+              "size": 1557468
+            }
+          ]
+        },
+        {
+          "name": "bpic20_rfp_next_activity.zip",
+          "size": 7805179,
+          "md5": "c088af4b968dbfed1f05de11b1d520a7",
+          "zip": true,
+          "extract_to": ".",
+          "dataset": "bpic20_rfp",
+          "task": "next_activity",
+          "members": [
+            {
+              "path": "trained_models/full/bpic20_rfp_next_activity/lstm.keras",
+              "size": 7705403
+            },
+            {
+              "path": "trained_models/full/bpic20_rfp_next_activity/transformer.keras",
+              "size": 973339
+            }
+          ]
+        },
+        {
+          "name": "bpic20_rfp_remaining_time.zip",
+          "size": 7765974,
+          "md5": "4c8c0f3f144e329f06b0769c7b0b2b0e",
+          "zip": true,
+          "extract_to": ".",
+          "dataset": "bpic20_rfp",
+          "task": "remaining_time",
+          "members": [
+            {
+              "path": "trained_models/full/bpic20_rfp_remaining_time/lstm.keras",
+              "size": 7684881
+            },
+            {
+              "path": "trained_models/full/bpic20_rfp_remaining_time/transformer.keras",
+              "size": 947777
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

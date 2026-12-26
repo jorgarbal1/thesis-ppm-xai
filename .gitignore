@@ -5,6 +5,9 @@ processed_datasets/
 # trained model checkpoints (regenerable via scripts/train_full_sweep.py)
 *.keras
 
+# zips built by scripts/pack_artifacts.py to upload to Figshare (the manifest next to them is tracked)
+artifacts/build/
+
 # logs
 *.log
 
